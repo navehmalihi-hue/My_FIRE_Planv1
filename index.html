@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Our FIRE Plan</title>
+<style>
+  :root {
+    color-scheme: light;
+    --surface-1:      #fcfcfb;
+    --page-plane:     #f9f9f7;
+    --text-primary:   #0b0b0b;
+    --text-secondary: #52514e;
+    --text-muted:     #898781;
+    --gridline:       #e1e0d9;
+    --baseline:       #c3c2b7;
+    --border:         rgba(11,11,11,0.10);
+    --good:           #006300;
+    --card-bg:        #ffffff;
+    --series-1: #2a78d6; /* 401(k) - blue */
+    --series-2: #eb6834; /* HSA - orange */
+    --series-3: #1baf7a; /* Brokerage - aqua */
+    --series-4: #eda100; /* Cash savings - yellow */
+    --series-5: #e87ba4; /* Real estate - magenta */
+    --series-6: #008300; /* IRA/Roth - green */
+    --series-7: #4a3aa7; /* 529 - violet */
+    --series-8: #e34948; /* Other - red */
+  }
+  :root[data-theme="dark"],
+  :root:where(:not([data-theme="light"])) {
+    color-scheme: dark;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:where(:not([data-theme="light"])) {
+      --surface-1:      #1a1a19;
+      --page-plane:     #0d0d0d;
+      --text-primary:   #ffffff;
+      --text-secondary: #c3c2b7;
+      --text-muted:     #898781;
+      --gridline:       #2c2c2a;
+      --baseline:       #383835;
+      --border:         rgba(255,255,255,0.10);
+      --good:           #0ca30c;
+      --card-bg:        #232322;
+      --series-1: #3987e5;
+      --series-2: #d95926;
+      --series-3: #199e70;
+      --series-4: #c98500;
+      --series-5: #d55181;
+      --series-6: #008300;
+      --series-7: #9085e9;
+      --series-8: #e66767;
+    }
+  }
+  :root[data-theme="dark"] {
+    --surface-1:      #1a1a19;
+    --page-plane:     #0d0d0d;
+    --text-primary:   #ffffff;
+    --text-secondary: #c3c2b7;
+    --text-muted:     #898781;
+    --gridline:       #2c2c2a;
+    --baseline:       #383835;
+    --border:         rgba(255,255,255,0.10);
+    --good:           #0ca30c;
+    --card-bg:        #232322;
+    --series-1: #3987e5;
+    --series-2: #d95926;
+    --series-3: #199e70;
+    --series-4: #c98500;
+    --series-5: #d55181;
+    --series-6: #008300;
+    --series-7: #9085e9;
+    --series-8: #e66767;
+  }
+  :root[data-theme="light"] { color-scheme: light; }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    background: var(--page-plane);
+    color: var(--text-primary);
+    -webkit-font-smoothing: antialiased;
+  }
+  .viz-root { max-width: 980px; margin: 0 auto; padding: 28px 20px 60px; }
+
+  header.top { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 6px; }
+  h1 { font-size: 26px; margin: 0 0 4px; letter-spacing: -0.01em; }
+  .subtitle { color: var(--text-secondary); font-size: 14px; margin: 0; }
+  .theme-toggle {
+    border: 1px solid var(--border); background: var(--card-bg); color: var(--text-secondary);
+    border-radius: 8px; padding: 6px 10px; font-size: 12px; cursor: pointer;
+  }
+
+  .intro-note {
+    background: var(--card-bg); border: 1px solid var(--border); border-radius: 10px;
+    padding: 12px 14px; font-size: 13px; color: var(--text-secondary); line-height: 1.5; margin: 16px 0 22px;
+  }
+  .intro-note strong { color: var(--text-primary); }
+
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 18px; }
+  .scenario-tabs { display: flex; flex-wrap: wrap; gap: 6px; flex: 1; }
+  .tab {
+    display: flex; align-items: center; gap: 6px;
+    border: 1px solid var(--border); border-radius: 999px; padding: 6px 6px 6px 14px;
+    background: var(--card-bg); color: var(--text-secondary); font-size: 13px; cursor: pointer;
+  }
+  .tab.active { border-color: var(--series-1); color: var(--text-primary); background: color-mix(in srgb, var(--series-1) 10%, var(--card-bg)); font-weight: 600; }
+  .tab .x { border: none; background: transparent; color: var(--text-muted); cursor: pointer; font-size: 13px; border-radius: 999px; width: 20px; height: 20px; }
+  .tab .x:hover { background: var(--gridline); }
+  .tab-add {
+    border: 1px dashed var(--border); border-radius: 999px; padding: 6px 14px; background: transparent;
+    color: var(--text-secondary); font-size: 13px; cursor: pointer;
+  }
+  .btn {
+    border: 1px solid var(--border); border-radius: 8px; padding: 8px 14px; font-size: 13px;
+    background: var(--card-bg); color: var(--text-primary); cursor: pointer; font-weight: 500;
+  }
+  .btn:hover { border-color: var(--series-1); }
+  .btn.primary { background: var(--series-1); border-color: var(--series-1); color: #fff; }
+  .btn.subtle { background: transparent; color: var(--text-secondary); }
+  .btn.danger-text { color: var(--series-8); background: transparent; border-color: transparent; }
+
+  .card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; margin-bottom: 16px; }
+  .card h2 { font-size: 15px; margin: 0 0 4px; }
+  .card .hint { font-size: 12px; color: var(--text-muted); margin: 0 0 14px; }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+  @media (max-width: 640px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+
+  label { display: block; font-size: 12px; color: var(--text-secondary); margin-bottom: 4px; }
+  input[type="text"], input[type="number"] {
+    width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 7px;
+    background: var(--surface-1); color: var(--text-primary); font-size: 13px; font-variant-numeric: tabular-nums;
+  }
+  .money-field { position: relative; }
+  .money-field .prefix {
+    position: absolute; left: 10px; top: 50%; transform: translateY(-50%);
+    color: var(--text-muted); font-size: 13px; pointer-events: none;
+  }
+  .money-field input[type="number"] { padding-left: 20px; }
+  input:focus, select:focus { outline: 2px solid var(--series-1); outline-offset: 1px; }
+  select {
+    width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 7px;
+    background: var(--surface-1); color: var(--text-primary); font-size: 13px;
+  }
+  .field { margin-bottom: 4px; }
+
+  table.rowtable { width: 100%; border-collapse: collapse; font-size: 13px; }
+  table.rowtable th { text-align: left; font-weight: 500; color: var(--text-muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.03em; padding: 0 8px 8px; }
+  table.rowtable td { padding: 6px 8px; vertical-align: middle; }
+  table.rowtable tr + tr td { border-top: 1px solid var(--gridline); padding-top: 10px; }
+  table.rowtable tr td:first-child, table.rowtable tr th:first-child { padding-left: 0; }
+  .rm-btn { border: none; background: transparent; color: var(--text-muted); cursor: pointer; font-size: 16px; padding: 4px 6px; border-radius: 6px; }
+  .rm-btn:hover { background: var(--gridline); color: var(--series-8); }
+  .add-row-btn { margin-top: 10px; }
+  .swatch { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: middle; }
+
+  .stat-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
+  @media (max-width: 780px) { .stat-row { grid-template-columns: repeat(2, 1fr); } }
+  .stat-tile { background: var(--card-bg); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+  .stat-tile .label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.03em; margin-bottom: 6px; }
+  .stat-tile .value { font-size: 22px; font-weight: 600; letter-spacing: -0.01em; }
+  .stat-tile .sub { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+
+  .legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 12px; color: var(--text-secondary); margin: 10px 0 4px; }
+  .legend-item { display: flex; align-items: center; }
+
+  .chart-wrap { position: relative; }
+  .tooltip {
+    position: absolute; pointer-events: none; background: var(--text-primary); color: var(--surface-1);
+    font-size: 12px; padding: 6px 9px; border-radius: 7px; opacity: 0; transform: translate(-50%, -100%);
+    white-space: nowrap; transition: opacity 0.1s; z-index: 5;
+  }
+
+  details.table-view { margin-top: 14px; }
+  details.table-view summary { cursor: pointer; font-size: 12px; color: var(--series-1); }
+  table.breakdown { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 10px; }
+  table.breakdown th { text-align: right; font-weight: 500; color: var(--text-muted); font-size: 11px; padding: 6px 8px; border-bottom: 1px solid var(--gridline); }
+  table.breakdown th:first-child, table.breakdown td:first-child { text-align: left; }
+  table.breakdown td { text-align: right; padding: 6px 8px; font-variant-numeric: tabular-nums; border-bottom: 1px solid var(--gridline); }
+  table.breakdown tr.total td { font-weight: 600; border-top: 1px solid var(--baseline); border-bottom: none; }
+
+  footer.foot { text-align: center; color: var(--text-muted); font-size: 11px; margin-top: 30px; }
+  input[type="file"] { display: none; }
+
+  @media (max-width: 700px) {
+    table.rowtable, table.rowtable tbody { display: block; width: 100%; }
+    table.rowtable thead { display: none; }
+    table.rowtable tr { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px; border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 10px; }
+    table.rowtable tr + tr { border-top: 1px solid var(--border); }
+    table.rowtable td { display: block; padding: 0; border-top: none !important; }
+    table.rowtable td[data-th]::before { content: attr(data-th); display: block; font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.03em; margin-bottom: 3px; }
+    table.rowtable td:last-child { grid-column: 1 / -1; display: flex; justify-content: flex-end; }
+  }
+</style>
+</head>
+<body>
+<div class="viz-root">
+
+  <header class="top">
+    <div>
+      <h1>Our FIRE Plan</h1>
+      <p class="subtitle" id="subtitleLine">Loading…</p>
+    </div>
+    <button class="theme-toggle" id="themeToggle" title="Toggle light/dark">◐ Theme</button>
+  </header>
+
+  <div class="intro-note">
+    <strong>This page doesn't save on its own.</strong> Everything you type lives only in this browser tab. Click
+    <strong>Save plan</strong> any time to download a file with every scenario you've built, and use <strong>Load
+    plan</strong> next time to pick up exactly where you left off — that file is your save.
+  </div>
+
+  <div class="toolbar">
+    <div class="scenario-tabs" id="scenarioTabs"></div>
+    <button class="tab-add" id="addScenarioBtn">+ New view</button>
+    <button class="btn primary" id="saveBtn">⬇ Save plan</button>
+    <button class="btn" id="loadBtn">⬆ Load plan</button>
+    <input type="file" id="fileInput" accept="application/json">
+  </div>
+
+  <div class="card">
+    <label for="scenarioName">View name</label>
+    <input type="text" id="scenarioName" placeholder="e.g. Current plan">
+  </div>
+
+  <div class="card">
+    <h2>Household income</h2>
+    <p class="hint">Used only to show your combined savings rate — doesn't feed into the projection directly.</p>
+    <div class="grid-3">
+      <div class="field">
+        <label for="yourSalary">Your annual salary</label>
+        <div class="money-field"><span class="prefix">$</span><input type="number" id="yourSalary" min="0" step="1000"></div>
+      </div>
+      <div class="field">
+        <label for="spouseSalary">Husband's annual salary</label>
+        <div class="money-field"><span class="prefix">$</span><input type="number" id="spouseSalary" min="0" step="1000"></div>
+      </div>
+      <div class="field">
+        <label for="birthYear">Your birth year</label>
+        <input type="number" id="birthYear" min="1930" max="2020" step="1">
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Savings &amp; investment accounts</h2>
+    <p class="hint">401(k), HSA, brokerage, cash savings, IRA — one row per account. Add as many as you need.</p>
+    <table class="rowtable" id="accountsTable">
+      <thead>
+        <tr>
+          <th style="width:22%">Type</th>
+          <th style="width:14%">Owner</th>
+          <th style="width:18%">Current balance</th>
+          <th style="width:18%">Yearly contribution</th>
+          <th style="width:16%">Annual growth %</th>
+          <th style="width:5%"></th>
+        </tr>
+      </thead>
+      <tbody id="accountsBody"></tbody>
+    </table>
+    <button class="btn subtle add-row-btn" id="addAccountBtn">+ Add account</button>
+  </div>
+
+  <div class="card">
+    <h2>Real estate</h2>
+    <p class="hint">Net equity (value minus mortgage) grows at the appreciation rate; yearly principal paid down counts as a contribution.</p>
+    <table class="rowtable" id="realEstateTable">
+      <thead>
+        <tr>
+          <th style="width:20%">Property</th>
+          <th style="width:16%">Current value</th>
+          <th style="width:16%">Mortgage balance</th>
+          <th style="width:18%">Yearly principal paid</th>
+          <th style="width:14%">Appreciation %</th>
+          <th style="width:5%"></th>
+        </tr>
+      </thead>
+      <tbody id="realEstateBody"></tbody>
+    </table>
+    <button class="btn subtle add-row-btn" id="addPropertyBtn">+ Add property</button>
+  </div>
+
+  <div class="card">
+    <h2>Projection</h2>
+    <p class="hint">Milestones shown: 2 years from now, 5 years from now, and the year you turn 50. Each tile also shows the monthly income that balance could support under the 4% rule (withdraw this % of the balance per year, split across 12 months) — adjust the rate if you'd rather model something more conservative or aggressive.</p>
+    <div class="grid-3" style="margin-bottom:14px;">
+      <div class="field">
+        <label for="withdrawalRate">Withdrawal rate assumption (%, annual)</label>
+        <input type="number" id="withdrawalRate" min="0" max="20" step="0.1" value="4">
+      </div>
+    </div>
+    <div class="stat-row" id="statRow"></div>
+    <div class="legend" id="chartLegend"></div>
+    <div class="chart-wrap">
+      <svg id="chartSvg" width="100%" height="360" viewBox="0 0 900 360" preserveAspectRatio="xMidYMid meet"></svg>
+      <div class="tooltip" id="tooltip"></div>
+    </div>
+    <details class="table-view">
+      <summary>View as table</summary>
+      <table class="breakdown" id="breakdownTable"></table>
+    </details>
+  </div>
+
+  <footer class="foot">Projections are estimates only, not financial advice. Compound growth assumes steady yearly contributions (added evenly through the year) and a constant annual rate.</footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  // ---------- helpers ----------
+  const $ = (id) => document.getElementById(id);
+  const fmtUSD = (n) => {
+    if (!isFinite(n)) n = 0;
+    return n.toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
+  };
+  const fmtUSDShort = (n) => {
+    const sign = n < 0 ? '-' : '';
+    n = Math.abs(n);
+    if (n >= 1e6) return sign + '$' + (n/1e6).toFixed(2) + 'M';
+    if (n >= 1e3) return sign + '$' + Math.round(n/1e3) + 'k';
+    return sign + '$' + Math.round(n);
+  };
+  const num = (v) => { const n = parseFloat(v); return isFinite(n) ? n : 0; };
+  const uid = () => 'id_' + Math.random().toString(36).slice(2, 10);
+  function moneyWrap(input) {
+    const wrap = document.createElement('div');
+    wrap.className = 'money-field';
+    const prefix = document.createElement('span');
+    prefix.className = 'prefix'; prefix.textContent = '$';
+    wrap.appendChild(prefix);
+    wrap.appendChild(input);
+    return wrap;
+  }
+
+  const CATEGORY_ORDER = ["401(k)", "HSA", "Taxable brokerage", "Cash savings", "Real estate", "IRA / Roth IRA", "529", "Other"];
+  const CATEGORY_VAR = {
+    "401(k)": "--series-1",
+    "HSA": "--series-2",
+    "Taxable brokerage": "--series-3",
+    "Cash savings": "--series-4",
+    "Real estate": "--series-5",
+    "IRA / Roth IRA": "--series-6",
+    "529": "--series-7",
+    "Other": "--series-8"
+  };
+  function categoryFor(type) {
+    return CATEGORY_ORDER.includes(type) ? type : "Other";
+  }
+  function cssVar(name) {
+    return getComputedStyle(document.querySelector('.viz-root')).getPropertyValue(name).trim();
+  }
+
+  function fv(pv, pmt, annualRatePct, years) {
+    const r = (annualRatePct || 0) / 100 / 12;
+    const n = Math.max(0, years) * 12;
+    if (n <= 0) return pv;
+    if (Math.abs(r) < 1e-9) return pv + pmt * n;
+    return pv * Math.pow(1 + r, n) + pmt * ((Math.pow(1 + r, n) - 1) / r);
+  }
+
+  // ---------- default state ----------
+  function defaultScenario(name) {
+    return {
+      id: uid(),
+      name: name || "Current plan",
+      yourSalary: 0,
+      spouseSalary: 0,
+      birthYear: 1987,
+      growthRateDefault: 7,
+      withdrawalRate: 4,
+      accounts: [
+        { id: uid(), type: "401(k)", owner: "You", balance: 0, yearly: 36725, rate: 7 },
+        { id: uid(), type: "401(k)", owner: "Spouse", balance: 0, yearly: 0, rate: 7 },
+        { id: uid(), type: "HSA", owner: "Joint", balance: 0, yearly: 8750, rate: 7 },
+        { id: uid(), type: "Taxable brokerage", owner: "Joint", balance: 0, yearly: 0, rate: 7 },
+        { id: uid(), type: "Cash savings", owner: "Joint", balance: 0, yearly: 5000, rate: 3 }
+      ],
+      realEstate: [
+        { id: uid(), label: "Primary home", value: 0, mortgage: 0, yearlyPrincipal: 0, apprRate: 3.5 }
+      ]
+    };
+  }
+
+  // Converts files saved before contributions switched from monthly to yearly amounts,
+  // so old saves still load with the same equivalent contribution.
+  function normalizeScenario(s) {
+    (s.accounts || []).forEach(acc => {
+      if (acc.yearly === undefined && acc.monthly !== undefined) {
+        acc.yearly = (acc.monthly || 0) * 12;
+        delete acc.monthly;
+      }
+    });
+    (s.realEstate || []).forEach(p => {
+      if (p.yearlyPrincipal === undefined && p.monthlyPrincipal !== undefined) {
+        p.yearlyPrincipal = (p.monthlyPrincipal || 0) * 12;
+        delete p.monthlyPrincipal;
+      }
+    });
+    return s;
+  }
+
+  let state = {
+    scenarios: [defaultScenario("Current plan")],
+    activeId: null
+  };
+  state.activeId = state.scenarios[0].id;
+
+  function activeScenario() {
+    return state.scenarios.find(s => s.id === state.activeId) || state.scenarios[0];
+  }
+
+  // ---------- theme ----------
+  const themeRoot = document.documentElement;
+  $('themeToggle').addEventListener('click', () => {
+    const cur = themeRoot.getAttribute('data-theme');
+    if (cur === 'dark') themeRoot.setAttribute('data-theme', 'light');
+    else if (cur === 'light') themeRoot.removeAttribute('data-theme');
+    else themeRoot.setAttribute('data-theme', 'dark');
+    updateResults();
+  });
+
+  // ---------- scenario tabs ----------
+  function renderTabs() {
+    const wrap = $('scenarioTabs');
+    wrap.innerHTML = '';
+    state.scenarios.forEach(s => {
+      const tab = document.createElement('div');
+      tab.className = 'tab' + (s.id === state.activeId ? ' active' : '');
+      const label = document.createElement('span');
+      label.textContent = s.name || 'Untitled view';
+      label.addEventListener('click', () => { state.activeId = s.id; fullRender(); });
+      tab.appendChild(label);
+      if (state.scenarios.length > 1) {
+        const x = document.createElement('button');
+        x.className = 'x'; x.textContent = '×'; x.title = 'Delete this view';
+        x.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const idx = state.scenarios.findIndex(sc => sc.id === s.id);
+          state.scenarios.splice(idx, 1);
+          if (state.activeId === s.id) state.activeId = state.scenarios[Math.max(0, idx - 1)].id;
+          fullRender();
+        });
+        tab.appendChild(x);
+      }
+      wrap.appendChild(tab);
+    });
+  }
+  $('addScenarioBtn').addEventListener('click', () => {
+    const s = defaultScenario('New view');
+    state.scenarios.push(s);
+    state.activeId = s.id;
+    fullRender();
+  });
+
+  // ---------- form binding (scenario-level fields) ----------
+  function bindScenarioFields() {
+    const s = activeScenario();
+    $('scenarioName').value = s.name;
+    $('yourSalary').value = s.yourSalary || '';
+    $('spouseSalary').value = s.spouseSalary || '';
+    $('birthYear').value = s.birthYear || '';
+    $('withdrawalRate').value = (s.withdrawalRate === undefined || s.withdrawalRate === null) ? 4 : s.withdrawalRate;
+  }
+  $('scenarioName').addEventListener('input', (e) => { activeScenario().name = e.target.value; renderTabs(); updateResults(); });
+  $('yourSalary').addEventListener('input', (e) => { activeScenario().yourSalary = num(e.target.value); updateResults(); });
+  $('spouseSalary').addEventListener('input', (e) => { activeScenario().spouseSalary = num(e.target.value); updateResults(); });
+  $('birthYear').addEventListener('input', (e) => { activeScenario().birthYear = num(e.target.value); updateSubtitle(); updateResults(); });
+  $('withdrawalRate').addEventListener('input', (e) => { activeScenario().withdrawalRate = num(e.target.value); updateResults(); });
+
+  // ---------- accounts rows ----------
+  const ACCOUNT_TYPES = ["401(k)", "HSA", "IRA / Roth IRA", "Taxable brokerage", "Cash savings", "529", "Other"];
+  const OWNERS = ["You", "Spouse", "Joint"];
+
+  function renderAccounts() {
+    const s = activeScenario();
+    const body = $('accountsBody');
+    body.innerHTML = '';
+    s.accounts.forEach(acc => body.appendChild(accountRow(acc)));
+  }
+  function accountRow(acc) {
+    const tr = document.createElement('tr');
+
+    const tdType = document.createElement('td');
+    tdType.dataset.th = 'Type';
+    const selType = document.createElement('select');
+    ACCOUNT_TYPES.forEach(t => { const o = document.createElement('option'); o.value = t; o.textContent = t; if (t === acc.type) o.selected = true; selType.appendChild(o); });
+    selType.addEventListener('change', () => { acc.type = selType.value; updateResults(); });
+    tdType.appendChild(selType);
+
+    const tdOwner = document.createElement('td');
+    tdOwner.dataset.th = 'Owner';
+    const selOwner = document.createElement('select');
+    OWNERS.forEach(o => { const opt = document.createElement('option'); opt.value = o; opt.textContent = o; if (o === acc.owner) opt.selected = true; selOwner.appendChild(opt); });
+    selOwner.addEventListener('change', () => { acc.owner = selOwner.value; });
+    tdOwner.appendChild(selOwner);
+
+    const tdBal = document.createElement('td');
+    tdBal.dataset.th = 'Current balance';
+    const inBal = document.createElement('input');
+    inBal.type = 'number'; inBal.min = '0'; inBal.step = '100'; inBal.value = acc.balance || '';
+    inBal.addEventListener('input', () => { acc.balance = num(inBal.value); updateResults(); });
+    tdBal.appendChild(moneyWrap(inBal));
+
+    const tdMon = document.createElement('td');
+    tdMon.dataset.th = 'Yearly contribution';
+    const inMon = document.createElement('input');
+    inMon.type = 'number'; inMon.min = '0'; inMon.step = '100'; inMon.value = acc.yearly || '';
+    inMon.addEventListener('input', () => { acc.yearly = num(inMon.value); updateResults(); });
+    tdMon.appendChild(moneyWrap(inMon));
+
+    const tdRate = document.createElement('td');
+    tdRate.dataset.th = 'Annual growth %';
+    const inRate = document.createElement('input');
+    inRate.type = 'number'; inRate.min = '-20'; inRate.max = '30'; inRate.step = '0.1'; inRate.value = acc.rate;
+    inRate.addEventListener('input', () => { acc.rate = num(inRate.value); updateResults(); });
+    tdRate.appendChild(inRate);
+
+    const tdRm = document.createElement('td');
+    const rm = document.createElement('button');
+    rm.className = 'rm-btn'; rm.textContent = '✕'; rm.title = 'Remove row';
+    rm.addEventListener('click', () => {
+      const s = activeScenario();
+      s.accounts = s.accounts.filter(a => a.id !== acc.id);
+      renderAccounts(); updateResults();
+    });
+    tdRm.appendChild(rm);
+
+    tr.append(tdType, tdOwner, tdBal, tdMon, tdRate, tdRm);
+    return tr;
+  }
+  $('addAccountBtn').addEventListener('click', () => {
+    const s = activeScenario();
+    s.accounts.push({ id: uid(), type: "Other", owner: "Joint", balance: 0, yearly: 0, rate: s.growthRateDefault || 7 });
+    renderAccounts(); updateResults();
+  });
+
+  // ---------- real estate rows ----------
+  function renderRealEstate() {
+    const s = activeScenario();
+    const body = $('realEstateBody');
+    body.innerHTML = '';
+    s.realEstate.forEach(p => body.appendChild(propertyRow(p)));
+  }
+  function propertyRow(p) {
+    const tr = document.createElement('tr');
+
+    const tdLabel = document.createElement('td');
+    tdLabel.dataset.th = 'Property';
+    const inLabel = document.createElement('input');
+    inLabel.type = 'text'; inLabel.value = p.label || '';
+    inLabel.addEventListener('input', () => { p.label = inLabel.value; });
+    tdLabel.appendChild(inLabel);
+
+    const tdVal = document.createElement('td');
+    tdVal.dataset.th = 'Current value';
+    const inVal = document.createElement('input');
+    inVal.type = 'number'; inVal.min = '0'; inVal.step = '1000'; inVal.value = p.value || '';
+    inVal.addEventListener('input', () => { p.value = num(inVal.value); updateResults(); });
+    tdVal.appendChild(moneyWrap(inVal));
+
+    const tdMort = document.createElement('td');
+    tdMort.dataset.th = 'Mortgage balance';
+    const inMort = document.createElement('input');
+    inMort.type = 'number'; inMort.min = '0'; inMort.step = '1000'; inMort.value = p.mortgage || '';
+    inMort.addEventListener('input', () => { p.mortgage = num(inMort.value); updateResults(); });
+    tdMort.appendChild(moneyWrap(inMort));
+
+    const tdPrin = document.createElement('td');
+    tdPrin.dataset.th = 'Yearly principal paid';
+    const inPrin = document.createElement('input');
+    inPrin.type = 'number'; inPrin.min = '0'; inPrin.step = '100'; inPrin.value = p.yearlyPrincipal || '';
+    inPrin.addEventListener('input', () => { p.yearlyPrincipal = num(inPrin.value); updateResults(); });
+    tdPrin.appendChild(moneyWrap(inPrin));
+
+    const tdRate = document.createElement('td');
+    tdRate.dataset.th = 'Appreciation %';
+    const inRate = document.createElement('input');
+    inRate.type = 'number'; inRate.min = '-10'; inRate.max = '20'; inRate.step = '0.1'; inRate.value = p.apprRate;
+    inRate.addEventListener('input', () => { p.apprRate = num(inRate.value); updateResults(); });
+    tdRate.appendChild(inRate);
+
+    const tdRm = document.createElement('td');
+    const rm = document.createElement('button');
+    rm.className = 'rm-btn'; rm.textContent = '✕'; rm.title = 'Remove row';
+    rm.addEventListener('click', () => {
+      const s = activeScenario();
+      s.realEstate = s.realEstate.filter(x => x.id !== p.id);
+      renderRealEstate(); updateResults();
+    });
+    tdRm.appendChild(rm);
+
+    tr.append(tdLabel, tdVal, tdMort, tdPrin, tdRate, tdRm);
+    return tr;
+  }
+  $('addPropertyBtn').addEventListener('click', () => {
+    const s = activeScenario();
+    s.realEstate.push({ id: uid(), label: "Property", value: 0, mortgage: 0, yearlyPrincipal: 0, apprRate: 3.5 });
+    renderRealEstate(); updateResults();
+  });
+
+  // ---------- projection math ----------
+  const MILESTONES = [
+    { key: 'in2', years: () => 2, chartLabel: (y) => `In 2 years (${y})`, statLabel: (y) => `In 2 years (${y})` },
+    { key: 'in5', years: () => 5, chartLabel: (y) => `In 5 years (${y})`, statLabel: (y) => `In 5 years (${y})` },
+    { key: 'at50', years: (age) => Math.max(0, 50 - age), chartLabel: (y) => `At age 50 (${y})`, statLabel: (y) => `At age 50 (${y})` }
+  ];
+
+  function computeProjection(s) {
+    const currentYear = new Date().getFullYear();
+    const age = currentYear - (s.birthYear || currentYear);
+    const withdrawalRate = (s.withdrawalRate === undefined || s.withdrawalRate === null) ? 4 : s.withdrawalRate;
+
+    const milestones = MILESTONES.map(m => {
+      const years = m.years(age);
+      return { key: m.key, years, year: currentYear + years, chartLabel: m.chartLabel(currentYear + years), statLabel: m.statLabel(currentYear + years) };
+    });
+
+    // aggregate by fixed category
+    const byCat = {};
+    CATEGORY_ORDER.forEach(c => {
+      byCat[c] = { today: 0 };
+      milestones.forEach(m => byCat[c][m.key] = 0);
+    });
+
+    s.accounts.forEach(acc => {
+      const cat = categoryFor(acc.type);
+      byCat[cat].today += acc.balance || 0;
+      const monthlyPmt = (acc.yearly || 0) / 12;
+      milestones.forEach(m => { byCat[cat][m.key] += fv(acc.balance || 0, monthlyPmt, acc.rate || 0, m.years); });
+    });
+
+    s.realEstate.forEach(p => {
+      const equity = (p.value || 0) - (p.mortgage || 0);
+      byCat["Real estate"].today += equity;
+      const monthlyPmt = (p.yearlyPrincipal || 0) / 12;
+      milestones.forEach(m => { byCat["Real estate"][m.key] += fv(equity, monthlyPmt, p.apprRate || 0, m.years); });
+    });
+
+    const totals = { today: 0 };
+    milestones.forEach(m => totals[m.key] = 0);
+    CATEGORY_ORDER.forEach(c => {
+      totals.today += byCat[c].today;
+      milestones.forEach(m => { totals[m.key] += byCat[c][m.key]; });
+    });
+
+    const yearlyContrib = s.accounts.reduce((a, x) => a + (x.yearly || 0), 0) + s.realEstate.reduce((a, x) => a + (x.yearlyPrincipal || 0), 0);
+    const monthlyContrib = yearlyContrib / 12;
+    const combinedMonthlyIncome = ((s.yourSalary || 0) + (s.spouseSalary || 0)) / 12;
+    const savingsRate = combinedMonthlyIncome > 0 ? (monthlyContrib / combinedMonthlyIncome) * 100 : 0;
+
+    // 4%-rule style withdrawal: withdrawalRate% of the balance per year, shown as a monthly figure
+    const monthlyWithdrawal = {};
+    milestones.forEach(m => { monthlyWithdrawal[m.key] = totals[m.key] * (withdrawalRate / 100) / 12; });
+
+    return { age, milestones, byCat, totals, yearlyContrib, monthlyContrib, combinedMonthlyIncome, savingsRate, currentYear, withdrawalRate, monthlyWithdrawal };
+  }
+
+  // ---------- subtitle ----------
+  function updateSubtitle() {
+    const s = activeScenario();
+    const currentYear = new Date().getFullYear();
+    const age = currentYear - (s.birthYear || currentYear);
+    $('subtitleLine').textContent = `Today is ${new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })} — you're about ${age} now. Milestones below: 2 years out (${currentYear + 2}), 5 years out (${currentYear + 5}), and age 50 (${currentYear + Math.max(0,50-age)}).`;
+  }
+
+  // ---------- results: stat tiles ----------
+  function renderStats(proj) {
+    const wrap = $('statRow');
+    wrap.innerHTML = '';
+    const tiles = proj.milestones.map(m => ({
+      label: m.statLabel,
+      value: fmtUSD(proj.totals[m.key]),
+      sub: `≈ ${fmtUSD(proj.monthlyWithdrawal[m.key])}/mo at a ${proj.withdrawalRate}% withdrawal rate`
+    }));
+    tiles.push({ label: 'Savings rate', value: proj.combinedMonthlyIncome > 0 ? proj.savingsRate.toFixed(0) + '%' : '—', sub: fmtUSD(proj.yearlyContrib) + '/yr contributed' });
+    tiles.forEach(t => {
+      const div = document.createElement('div');
+      div.className = 'stat-tile';
+      div.innerHTML = `<div class="label">${t.label}</div><div class="value">${t.value}</div><div class="sub">${t.sub}</div>`;
+      wrap.appendChild(div);
+    });
+  }
+
+  // ---------- legend ----------
+  function activeCategories(proj) {
+    return CATEGORY_ORDER.filter(c => proj.byCat[c].today > 0 || proj.milestones.some(m => proj.byCat[c][m.key] > 0));
+  }
+  function renderLegend(proj) {
+    const wrap = $('chartLegend');
+    wrap.innerHTML = '';
+    const cats = activeCategories(proj);
+    if (cats.length === 0) { wrap.innerHTML = '<span style="color:var(--text-muted)">Enter balances below to see your breakdown.</span>'; return; }
+    cats.forEach(c => {
+      const item = document.createElement('div');
+      item.className = 'legend-item';
+      const sw = document.createElement('span');
+      sw.className = 'swatch';
+      sw.style.background = cssVar(CATEGORY_VAR[c]);
+      item.appendChild(sw);
+      const txt = document.createElement('span'); txt.textContent = c;
+      item.appendChild(txt);
+      wrap.appendChild(item);
+    });
+  }
+
+  // ---------- chart (hand-rolled stacked bar SVG) ----------
+  function renderChart() {
+    const proj = computeProjection(activeScenario());
+    const svg = $('chartSvg');
+    svg.innerHTML = '';
+    const W = 900, H = 360;
+    const padL = 70, padR = 20, padT = 20, padB = 40;
+    const plotW = W - padL - padR, plotH = H - padT - padB;
+
+    const cats = activeCategories(proj);
+    const groups = proj.milestones.map(m => ({ key: m.key, label: m.chartLabel }));
+    const maxVal = Math.max(1, ...proj.milestones.map(m => proj.totals[m.key]));
+    // nice ceiling
+    const niceMax = (() => {
+      const mag = Math.pow(10, Math.floor(Math.log10(maxVal)));
+      const norm = maxVal / mag;
+      let step;
+      if (norm <= 1) step = 1; else if (norm <= 2) step = 2; else if (norm <= 5) step = 5; else step = 10;
+      return step * mag * 1.15;
+    })();
+
+    const gridColor = cssVar('--gridline');
+    const baseColor = cssVar('--baseline');
+    const mutedColor = cssVar('--text-muted');
+    const textColor = cssVar('--text-secondary');
+
+    const ns = 'http://www.w3.org/2000/svg';
+    function el(tag, attrs) {
+      const e = document.createElementNS(ns, tag);
+      for (const k in attrs) e.setAttribute(k, attrs[k]);
+      return e;
+    }
+
+    // gridlines + y labels (5 ticks)
+    const ticks = 5;
+    for (let i = 0; i <= ticks; i++) {
+      const v = (niceMax / ticks) * i;
+      const y = padT + plotH - (v / niceMax) * plotH;
+      svg.appendChild(el('line', { x1: padL, x2: W - padR, y1: y, y2: y, stroke: gridColor, 'stroke-width': 1 }));
+      const t = el('text', { x: padL - 10, y: y + 4, 'text-anchor': 'end', 'font-size': 11, fill: mutedColor, 'font-family': 'system-ui, sans-serif' });
+      t.textContent = fmtUSDShort(v);
+      svg.appendChild(t);
+    }
+    // baseline
+    svg.appendChild(el('line', { x1: padL, x2: W - padR, y1: padT + plotH, y2: padT + plotH, stroke: baseColor, 'stroke-width': 1.5 }));
+
+    const groupW = plotW / groups.length;
+    const barW = Math.min(120, groupW * 0.45);
+    const tooltip = $('tooltip');
+    const chartWrapRect = svg.getBoundingClientRect;
+
+    groups.forEach((g, gi) => {
+      const cx = padL + groupW * gi + groupW / 2;
+      const x = cx - barW / 2;
+      let yCursor = padT + plotH; // baseline, build upward
+      const gap = 2;
+      const total = proj.totals[g.key];
+
+      // invisible full-height hit area (drawn first, so segment tooltips still take priority on hover)
+      const hit = el('rect', { x: x, y: padT, width: barW, height: plotH, fill: 'transparent' });
+      hit.style.cursor = 'pointer';
+      hit.addEventListener('mousemove', (e) => {
+        const rect = svg.getBoundingClientRect();
+        tooltip.style.left = (e.clientX - rect.left) + 'px';
+        tooltip.style.top = (e.clientY - rect.top - 10) + 'px';
+        tooltip.style.opacity = '1';
+        tooltip.innerHTML = `<strong>${g.label}</strong><br>Total: ${fmtUSD(total)}<br>≈ ${fmtUSD(proj.monthlyWithdrawal[g.key])}/mo at ${proj.withdrawalRate}%`;
+      });
+      hit.addEventListener('mouseleave', () => { tooltip.style.opacity = '0'; });
+      svg.appendChild(hit);
+
+      cats.forEach((c, ci) => {
+        const val = proj.byCat[c][g.key];
+        if (val <= 0) return;
+        const segH = (val / niceMax) * plotH;
+        const yTop = yCursor - segH;
+        const isLast = ci === cats.length - 1 || cats.slice(ci + 1).every(cc => proj.byCat[cc][g.key] <= 0);
+        const r = isLast ? 4 : 0;
+
+        let d;
+        if (r > 0) {
+          d = `M ${x} ${yCursor} L ${x} ${yTop + r} Q ${x} ${yTop} ${x + r} ${yTop} L ${x + barW - r} ${yTop} Q ${x + barW} ${yTop} ${x + barW} ${yTop + r} L ${x + barW} ${yCursor} Z`;
+        } else {
+          d = `M ${x} ${yCursor} L ${x} ${yTop} L ${x + barW} ${yTop} L ${x + barW} ${yCursor} Z`;
+        }
+        const path = el('path', { d, fill: cssVar(CATEGORY_VAR[c]) });
+        path.style.cursor = 'pointer';
+        path.addEventListener('mousemove', (e) => {
+          const rect = svg.getBoundingClientRect();
+          tooltip.style.left = (e.clientX - rect.left) + 'px';
+          tooltip.style.top = (e.clientY - rect.top - 10) + 'px';
+          tooltip.style.opacity = '1';
+          tooltip.innerHTML = `<strong>${c}</strong><br>${g.label}: ${fmtUSD(val)}`;
+        });
+        path.addEventListener('mouseleave', () => { tooltip.style.opacity = '0'; });
+        svg.appendChild(path);
+
+        yCursor = yTop - gap;
+      });
+
+      // group total label on top
+      const topY = padT + plotH - (total / niceMax) * plotH;
+      const totalLabel = el('text', { x: cx, y: Math.max(padT + 12, topY - 10), 'text-anchor': 'middle', 'font-size': 12.5, 'font-weight': 600, fill: textColor, 'font-family': 'system-ui, sans-serif' });
+      totalLabel.textContent = total > 0 ? fmtUSDShort(total) : '';
+      svg.appendChild(totalLabel);
+
+      // x-axis label
+      const xLabel = el('text', { x: cx, y: padT + plotH + 22, 'text-anchor': 'middle', 'font-size': 12, fill: textColor, 'font-family': 'system-ui, sans-serif' });
+      xLabel.textContent = g.label;
+      svg.appendChild(xLabel);
+    });
+  }
+
+  // ---------- breakdown table ----------
+  function renderBreakdownTable(proj) {
+    const cats = activeCategories(proj);
+    const t = $('breakdownTable');
+    if (cats.length === 0) { t.innerHTML = ''; return; }
+    const milestoneHeaders = proj.milestones.map(m => `<th>${m.statLabel}</th>`).join('');
+    let html = `<thead><tr><th>Category</th><th>Today</th>${milestoneHeaders}</tr></thead><tbody>`;
+    cats.forEach(c => {
+      const row = proj.byCat[c];
+      const cells = proj.milestones.map(m => `<td>${fmtUSD(row[m.key])}</td>`).join('');
+      html += `<tr><td>${c}</td><td>${fmtUSD(row.today)}</td>${cells}</tr>`;
+    });
+    const totalCells = proj.milestones.map(m => `<td>${fmtUSD(proj.totals[m.key])}</td>`).join('');
+    html += `<tr class="total"><td>Total</td><td>${fmtUSD(proj.totals.today)}</td>${totalCells}</tr>`;
+    const wdCells = proj.milestones.map(m => `<td>${fmtUSD(proj.monthlyWithdrawal[m.key])}/mo</td>`).join('');
+    html += `<tr><td>Monthly withdrawal @ ${proj.withdrawalRate}%</td><td>—</td>${wdCells}</tr>`;
+    html += '</tbody>';
+    t.innerHTML = html;
+  }
+
+  // ---------- master render ----------
+  function updateResults() {
+    const proj = computeProjection(activeScenario());
+    renderStats(proj);
+    renderLegend(proj);
+    renderChart();
+    renderBreakdownTable(proj);
+  }
+  function fullRender() {
+    renderTabs();
+    bindScenarioFields();
+    renderAccounts();
+    renderRealEstate();
+    updateSubtitle();
+    updateResults();
+  }
+
+  // ---------- save / load ----------
+  $('saveBtn').addEventListener('click', () => {
+    const payload = { app: 'fire-plan', version: 1, savedAt: new Date().toISOString(), scenarios: state.scenarios, activeId: state.activeId };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const stamp = new Date().toISOString().slice(0, 10);
+    a.href = url;
+    a.download = `fire-plan-${stamp}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  });
+  $('loadBtn').addEventListener('click', () => $('fileInput').click());
+  $('fileInput').addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const data = JSON.parse(reader.result);
+        if (!data.scenarios || !Array.isArray(data.scenarios)) throw new Error('bad file');
+        data.scenarios.forEach(normalizeScenario);
+        state.scenarios = data.scenarios;
+        state.activeId = data.activeId && data.scenarios.some(s => s.id === data.activeId) ? data.activeId : data.scenarios[0].id;
+        fullRender();
+      } catch (err) {
+        alert('Could not read that file — make sure it\'s a plan you saved from this page.');
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  });
+
+  // ---------- init ----------
+  fullRender();
+})();
+</script>
+</body>
+</html>
